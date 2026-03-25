@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", sans-serif;
+  --color-brand: #F27D26; /* Deep Premium Orange */
+  --color-brand-dark: #D46A1F;
+  --color-brand-gold: #FFB347; /* Soft Gold */
+  --color-brand-accent: #FFF5E6;
+  --radius-4xl: 2rem;
+  --radius-5xl: 2.5rem;
+}
+
+body {
+  @apply bg-[#fdfdfd] text-zinc-900 font-sans antialiased;
+  direction: rtl;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Premium Utilities */
+.gold-glow {
+  box-shadow: 0 0 20px rgba(242, 125, 38, 0.15), 0 0 40px rgba(255, 179, 71, 0.1);
+}
+
+.premium-gradient {
+  background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-gold) 100%);
+}
+
+.glass {
+  @apply bg-white/70 backdrop-blur-2xl border border-white/20;
+}
+
+.bento-card {
+  @apply bg-white rounded-5xl p-8 border border-zinc-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] transition-all duration-700 hover:shadow-[0_32px_64px_rgb(0,0,0,0.06)] hover:-translate-y-2;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-zinc-200 rounded-full hover:bg-zinc-300 transition-colors;
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 125, 38, 0.4); }
+  70% { box-shadow: 0 0 0 15px rgba(242, 125, 38, 0); }
+}
+
+.animate-pulse-gold {
+  animation: pulse-gold 2s infinite;
+}
+
+@keyframes text-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.text-shimmer {
+  background: linear-gradient(90deg, #F27D26, #FFB347, #F27D26);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: text-shimmer 3s linear infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+.animate-breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(350px); opacity: 0; }
+}
+
+.animate-scan {
+  animation: scan 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite linear;
+}

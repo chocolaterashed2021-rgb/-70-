@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: chats
+    // Document ID: auto-generated
+    // Fields:
+    //   - uid: string (required) - Owner's UID
+    //   - title: string (required) - Chat title
+    //   - createdAt: timestamp (required) - Creation time
+    //   - messages: list (required) - List of message objects {role, content, timestamp}
+    //
+    // Collection: audits
+    // Document ID: auto-generated
+    // Fields:
+    //   - uid: string (required) - Owner's UID
+    //   - fileName: string (required) - Name of the file
+    //   - fileType: string (optional) - Type of the file
+    //   - readiness: number (required) - Readiness score 0-100
+    //   - riskScore: number (required) - Risk score 0-100
+    //   - riskReason: string (optional) - Reason for risk
+    //   - suggestion: string (optional) - Suggestion for improvement
+    //   - issues: list (optional) - List of issue objects {type, message}
+    //   - createdAt: timestamp (required) - Creation time
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidChat(data) {
+      return data.keys().hasAll(['uid', 'title', 'createdAt', 'messages']) &&
+             data.uid is string &&
+             data.title is string && data.title.size() < 200 &&
+             data.createdAt is timestamp &&
+             data.messages is list;
+    }
+
+    function isValidAudit(data) {
+      return data.keys().hasAll(['uid', 'fileName', 'readiness', 'riskScore', 'createdAt']) &&
+             data.uid is string &&
+             data.fileName is string && data.fileName.size() < 500 &&
+             data.readiness is number && data.readiness >= 0 && data.readiness <= 100 &&
+             data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100 &&
+             data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /chats/{chatId} {
+      allow read: if isOwner(resource.data.uid);
+      allow create: if isOwner(request.resource.data.uid) && isValidChat(request.resource.data);
+      allow update: if isOwner(resource.data.uid) && isOwner(request.resource.data.uid) && isValidChat(request.resource.data);
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    match /audits/{auditId} {
+      allow read: if isOwner(resource.data.uid);
+      allow create: if isOwner(request.resource.data.uid) && isValidAudit(request.resource.data);
+      allow update: if isOwner(resource.data.uid) && isOwner(request.resource.data.uid) && isValidAudit(request.resource.data);
+      allow delete: if isOwner(resource.data.uid);
+    }
+  }
+}
